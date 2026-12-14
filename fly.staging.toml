@@ -1,0 +1,86 @@
+# fly.toml app configuration file generated for akluma-prod on 2025-03-26T09:23:50Z
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'akluma-staging'
+primary_region = 'cdg'
+console_command = 'php /var/www/html/artisan tinker'
+
+[build]
+  [build.args]
+    NODE_VERSION = '24'
+    PHP_VERSION = '8.5'
+
+[env]
+  APP_ENV = 'staging'
+  LOG_CHANNEL = 'stack'
+  LOG_LEVEL = 'info'
+  LOG_STDERR_FORMATTER = 'Monolog\Formatter\JsonFormatter'
+  SESSION_DRIVER = 'cookie'
+  SESSION_LIFETIME = '43200'
+  SESSION_SECURE_COOKIE = true
+  REMINDERS_TEST_MODE = "false"
+  FILESYSTEM_DISK = 's3'
+  # Reverb for the support chat (#771): it listens on 127.0.0.1:8090 on the app
+  # machine, Laravel publishes there, and browsers connect over wss:// through nginx.
+  BROADCAST_CONNECTION = 'reverb'
+  REVERB_SERVER_HOST = '127.0.0.1'
+  REVERB_SERVER_PORT = '8090'
+  REVERB_HOST = '127.0.0.1'
+  REVERB_PORT = '8090'
+  REVERB_SCHEME = 'http'
+  VITE_REVERB_HOST = 'akluma-staging.fly.dev'
+  VITE_REVERB_PORT = '443'
+  VITE_REVERB_SCHEME = 'https'
+  REVERB_ALLOWED_ORIGINS = 'akluma-staging.fly.dev'
+  # Paddle sandbox (#985). The price IDs are not secret; the API key, client-side token
+  # and webhook secret are Fly secrets.
+  PADDLE_SANDBOX = "true"
+  PADDLE_PRICE_MONTHLY = 'pri_01m6jvrdjn3dkrw07sav5hfy6x'
+  PADDLE_PRICE_YEARLY = 'pri_01m6jvxcehz40jca6c9p5kfv0g'
+
+[deploy]
+  # Ceiling for a machine to boot and pass its /up check after an in-place
+  # update. A healthy machine passes in about 55s (measured 2026-09-16), so
+  # this is double that. If flyctl reports a timeout while the site is
+  # already healthy, raise it; if a broken build stays live too long, lower it.
+  wait_timeout = "2m"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'suspend'
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "15s"
+    timeout = "5s"
+    method = "GET"
+    path = "/up"
+
+[[vm]]
+processes = ["app"]
+memory = "512mb"
+cpu_kind = "shared"
+cpus = 1
+
+[[vm]]
+processes = ["worker"]
+memory = "512mb"
+cpu_kind = "shared"
+cpus = 1
+
+[[vm]]
+processes = ["cron"]
+memory = "512mb"
+cpu_kind = "shared"
+cpus = 1
+
+
+[processes]
+  app = ""
+  cron = "bash -c '/var/www/html/.fly/scripts/setup-cron.sh && tail -f /dev/null'"
+  worker = "bash -c '/var/www/html/.fly/scripts/start-worker.sh && tail -f /dev/null'"

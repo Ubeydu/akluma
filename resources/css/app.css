@@ -1,0 +1,177 @@
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/forms';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@theme {
+  --font-sans:
+    Figtree, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+  /* Sign-in pages (#592), taken from the link preview image */
+  --color-akluma-navy: #1f2142;
+  --color-akluma-lavender: #ecedfc;
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+@utility custom-language-dropdown {
+  & .text-gray-600 {
+    @apply text-black/50 text-base;
+  }
+}
+
+@utility text-gray-600 {
+  .custom-language-dropdown & {
+    @apply text-black/50 text-base;
+  }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* The words the FAQ search matched (#913), painted by resources/js/faq-search.js. */
+::highlight(faq-search) {
+    background-color: #fde047;
+    color: #111827;
+}
+
+.visibility-hidden {
+    visibility: hidden; /* Keeps the space reserved */
+}
+
+@keyframes highlight-new {
+    0% {
+        box-shadow: 0 0 0 rgba(244, 63, 94, 0);
+        transform: scale(1);
+        background-color: rgb(254, 242, 242); /* rose-50 */
+    }
+    25% {
+        box-shadow: 0 0 25px rgba(244, 63, 94, 0.4);
+        transform: scale(1.02);
+        background-color: rgb(254, 205, 211); /* rose-200 */
+    }
+    75% {
+        box-shadow: 0 0 25px rgba(244, 63, 94, 0.4);
+        transform: scale(1.02);
+        background-color: rgb(254, 205, 211); /* rose-200 */
+    }
+    100% {
+        box-shadow: 0 0 0 rgba(244, 63, 94, 0);
+        transform: scale(1);
+        background-color: rgb(254, 242, 242); /* rose-50 */
+    }
+}
+
+.highlight-new {
+    animation: highlight-new 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+    backface-visibility: hidden;
+    perspective: 1000px;
+    transform-origin: center;
+    will-change: transform, box-shadow, background-color;
+}
+
+
+
+
+/* Classic target reached (#594): dots fall across the money section; the script removes them */
+.confetti-piece {
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: confetti-fall 1.5s ease-in forwards;
+}
+
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(-10px) translateX(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(var(--confetti-drop, 200px)) translateX(var(--confetti-drift, 0px)) rotate(var(--confetti-spin, 360deg));
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confetti-piece {
+        display: none;
+    }
+}
+
+@keyframes width-grow {
+    0% { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+}
+
+.animate-width {
+    animation: width-grow 1.5s ease-in-out forwards;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+
+/* Contact email and its copy button (About, Privacy, Terms) */
+.help-email {
+    font-weight: 600;
+    color: #333;
+}
+
+.help-copy-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    vertical-align: middle;
+    padding: 2px;
+    margin-left: 4px;
+    border-radius: 3px;
+    color: #666;
+    transition: background-color 0.2s;
+}
+
+.help-copy-btn:hover {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+.help-copy-btn.copied {
+    color: #22c55e;
+    animation: pulse 0.5s;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
